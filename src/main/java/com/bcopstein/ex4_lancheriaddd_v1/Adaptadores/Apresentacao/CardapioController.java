@@ -12,7 +12,6 @@ import org.springframework.web.bind.annotation.RestController;
 
 import com.bcopstein.ex4_lancheriaddd_v1.Adaptadores.Apresentacao.Presenters.CabecalhoCardapioPresenter;
 import com.bcopstein.ex4_lancheriaddd_v1.Adaptadores.Apresentacao.Presenters.CardapioPresenter;
-import com.bcopstein.ex4_lancheriaddd_v1.Aplicacao.RecuperaListaCardapiosUC;
 import com.bcopstein.ex4_lancheriaddd_v1.Aplicacao.RecuperarCardapioUC;
 import com.bcopstein.ex4_lancheriaddd_v1.Aplicacao.Responses.CardapioResponse;
 import com.bcopstein.ex4_lancheriaddd_v1.Dominio.Entidades.Produto;
@@ -21,12 +20,9 @@ import com.bcopstein.ex4_lancheriaddd_v1.Dominio.Entidades.Produto;
 @RequestMapping("/cardapio")
 public class CardapioController {
     private RecuperarCardapioUC recuperaCardapioUC;
-    private RecuperaListaCardapiosUC recuperaListaCardapioUC;
 
-    public CardapioController(RecuperarCardapioUC recuperaCardapioUC,
-                              RecuperaListaCardapiosUC recuperaListaCardapioUC) {
+    public CardapioController(RecuperarCardapioUC recuperaCardapioUC) {
         this.recuperaCardapioUC = recuperaCardapioUC;
-        this.recuperaListaCardapioUC = recuperaListaCardapioUC;
     }
 
     @GetMapping("/{id}")
@@ -42,15 +38,5 @@ public class CardapioController {
             cardapioPresenter.insereItem(produto.getId(), produto.getDescricao(), produto.getPreco(), sugestao);
         }
         return cardapioPresenter;
-    }
-
-    @GetMapping("/lista")
-    @CrossOrigin("*")
-    public List<CabecalhoCardapioPresenter> recuperaListaCardapios(){
-         List<CabecalhoCardapioPresenter> lstCardapios = 
-            recuperaListaCardapioUC.run().cabecalhos().stream()
-            .map(cabCar -> new CabecalhoCardapioPresenter(cabCar.id(),cabCar.titulo()))
-            .toList();
-         return lstCardapios;
     }
 }
