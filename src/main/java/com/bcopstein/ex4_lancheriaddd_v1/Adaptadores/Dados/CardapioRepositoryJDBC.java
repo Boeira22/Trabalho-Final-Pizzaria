@@ -62,4 +62,14 @@ public class CardapioRepositoryJDBC implements CardapioRepository{
         String sql = "UPDATE cardapios SET corrente = (id = ?)";
         jdbcTemplate.update(sql,id);
     }
+
+    @Override
+    public Cardapio recuperaCorrente(){
+        String sql = "SELECT id FROM cardapios WHERE corrente = true";
+        List<Long> ids = this.jdbcTemplate.queryForList(sql, Long.class);
+        if (ids.isEmpty()) {
+            return null;
+        }
+        return recuperaPorId(ids.getFirst());
+    }
 }

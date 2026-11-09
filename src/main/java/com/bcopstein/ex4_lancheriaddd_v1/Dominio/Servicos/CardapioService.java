@@ -36,6 +36,10 @@ public class CardapioService {
     return true; 
     }
 
+    public Cardapio recuperaCardapioCorrente(){
+        return cardapioRepository.recuperaCorrente();
+    }
+
     public List<Produto> recuperaSugestoesDoChef(){
         return cardapioRepository.indicacoesDoChef();
     }

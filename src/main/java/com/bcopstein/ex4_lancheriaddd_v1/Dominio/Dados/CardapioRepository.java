@@ -12,4 +12,6 @@ public interface CardapioRepository {
     List<Produto> indicacoesDoChef();
 
     public void defineCorrente(long id);
+
+    Cardapio recuperaCorrente();
 }
