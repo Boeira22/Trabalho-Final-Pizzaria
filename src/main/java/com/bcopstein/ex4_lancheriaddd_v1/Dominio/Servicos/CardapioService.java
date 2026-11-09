@@ -28,6 +28,14 @@ public class CardapioService {
         return cardapioRepository.cardapiosDisponiveis();
     }
 
+    public boolean defineCardapioCorrente(Long id){
+        if (cardapioRepository.recuperaPorId(id) == null) {
+        return false;
+        }
+    cardapioRepository.defineCorrente(id);
+    return true; 
+    }
+
     public List<Produto> recuperaSugestoesDoChef(){
         return cardapioRepository.indicacoesDoChef();
     }

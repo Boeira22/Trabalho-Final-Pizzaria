@@ -10,4 +10,6 @@ public interface CardapioRepository {
     List<CabecalhoCardapio> cardapiosDisponiveis();
     Cardapio recuperaPorId(long id);
     List<Produto> indicacoesDoChef();
+
+    public void defineCorrente(long id);
 }

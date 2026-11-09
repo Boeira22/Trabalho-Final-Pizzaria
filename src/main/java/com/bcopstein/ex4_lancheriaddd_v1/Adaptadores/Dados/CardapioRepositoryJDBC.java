@@ -58,4 +58,8 @@ public class CardapioRepositoryJDBC implements CardapioRepository{
         return cabCardapios;
     }
     
+    public void defineCorrente(long id){
+        String sql = "UPDATE cardapios SET corrente = (id = ?)";
+        jdbcTemplate.update(sql,id);
+    }
 }
