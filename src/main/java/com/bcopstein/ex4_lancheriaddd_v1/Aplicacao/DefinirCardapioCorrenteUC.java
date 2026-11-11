@@ -16,5 +16,7 @@ public class DefinirCardapioCorrenteUC {
 
     public boolean run(long id){
         return cardapioService.defineCardapioCorrente(id);
-    }    
+    }
+    
+    
 }
