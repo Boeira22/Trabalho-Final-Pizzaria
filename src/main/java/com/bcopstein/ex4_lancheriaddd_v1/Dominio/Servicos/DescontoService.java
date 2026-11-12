@@ -1,6 +1,5 @@
 package com.bcopstein.ex4_lancheriaddd_v1.Dominio.Servicos;
 
-import org.springframework.stereotype.Component;
 import org.springframework.stereotype.Service;
 import com.bcopstein.ex4_lancheriaddd_v1.Dominio.Servicos.Descontos.PoliticaDescontos;
 import java.util.List;
