@@ -1,6 +1,7 @@
 package com.bcopstein.ex4_lancheriaddd_v1.Dominio.Entidades;
 
 import java.time.LocalDateTime;
+import java.util.ArrayList;
 import java.util.List;
 
 public class Pedido {
@@ -23,18 +24,20 @@ public class Pedido {
     private double impostos;
     private double desconto;
     private double valorCobrado;
+    private List<MudancaStatus> historicoStatus;
 
-    public Pedido(long id, Cliente cliente, LocalDateTime dataHoraPagamento, List<ItemPedido> itens,
-            Pedido.Status status, double valor, double impostos, double desconto, double valorCobrado) {
-        this.id = id;
+    public Pedido(Cliente cliente, LocalDateTime dataHoraPagamento, List<ItemPedido> itens, double valor,
+         double impostos, double desconto, double valorCobrado) {
         this.cliente = cliente;
         this.dataHoraPagamento = dataHoraPagamento;
         this.itens = itens;
-        this.status = status;
+        this.status = Status.NOVO;
         this.valor = valor;
         this.impostos = impostos;
         this.desconto = desconto;
         this.valorCobrado = valorCobrado;
+        this.historicoStatus = new ArrayList<>();
+        this.historicoStatus.add(new MudancaStatus(this.status, LocalDateTime.now()));
     }
 
     public long getId() {
@@ -57,10 +60,6 @@ public class Pedido {
         return status;
     }
 
-    public void setStatus(Status status){
-        this.status = status;
-    }
-
     public double getValor() {
         return valor;
     }
@@ -75,5 +74,24 @@ public class Pedido {
 
     public double getValorCobrado() {
         return valorCobrado;
+    }
+
+    public Status mudaStatus(Status novoStatus){
+        this.status = novoStatus;
+        this.historicoStatus.add(new MudancaStatus(this.status, LocalDateTime.now()));
+        return this.status;
+    }
+
+    public List<MudancaStatus> getHistorico() {
+        return List.copyOf(historicoStatus); // Retorna uma cópia imutável da lista de histórico
+    }
+
+    public void atribuiId(long id) {
+        if(this.id != 0){
+            throw new IllegalStateException("ID já foi atribuído"); 
+        } 
+        if(id <= 0){
+            throw new IllegalArgumentException("ID não pode ser menor ou igual a zero"); 
+        } this.id = id;
     }
 }
