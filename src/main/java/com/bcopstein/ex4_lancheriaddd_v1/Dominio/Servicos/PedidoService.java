@@ -8,6 +8,7 @@ import java.time.LocalDateTime;
 import java.util.List;
 import org.springframework.stereotype.Service;
 import com.bcopstein.ex4_lancheriaddd_v1.Dominio.Entidades.ResultadoSubmissao;
+import com.bcopstein.ex4_lancheriaddd_v1.Dominio.Entidades.ResultadoPagamento;
 
 @Service 
 public class PedidoService {
@@ -15,12 +16,16 @@ public class PedidoService {
     private final DescontoService descontoService;
     private final ImpostoService impostoService;
     private final EstoqueService estoqueService;
+    private final IPagamentoService pagamentoService;
+    private final ICozinhaService cozinhaService;
 
-    public PedidoService(PedidosRepository pedidosRepository, DescontoService descontoService, ImpostoService impostoService, EstoqueService estoqueService) {
+    public PedidoService(PedidosRepository pedidosRepository, DescontoService descontoService, ImpostoService impostoService, EstoqueService estoqueService, IPagamentoService pagamentoService, ICozinhaService cozinhaService) {
         this.pedidosRepository = pedidosRepository;
         this.descontoService = descontoService;
         this.impostoService = impostoService;
         this.estoqueService = estoqueService;
+        this.pagamentoService = pagamentoService;
+        this.cozinhaService = cozinhaService;
     }
 
    public ResultadoSubmissao submeterPedido(Cliente cliente, List<ItemPedido> itens) {
@@ -42,5 +47,17 @@ public class PedidoService {
 
     private double calculaValorTotal(List<ItemPedido> itens) {
         return (itens.stream().mapToDouble(item -> item.getItem().getPreco() * item.getQuantidade()).sum())/100.0;
+    }
+
+    // UC9: só paga pedido APROVADO; depois de pago vai para a cozinha (e de lá para a entrega)
+    public ResultadoPagamento pagarPedido(long id) {
+        Pedido pedido = pedidosRepository.buscarPorId(id);
+        if (pedido == null) return ResultadoPagamento.NAO_ENCONTRADO;
+        if (pedido.getStatus() != Pedido.Status.APROVADO) return ResultadoPagamento.STATUS_INVALIDO;
+        if (!pagamentoService.processaPagamento(pedido)) return ResultadoPagamento.RECUSADO;
+        pedido.mudaStatus(Pedido.Status.PAGO);
+        pedidosRepository.atualizar(pedido);
+        cozinhaService.chegadaDePedido(pedido);
+        return ResultadoPagamento.PAGO;
     }
 }
