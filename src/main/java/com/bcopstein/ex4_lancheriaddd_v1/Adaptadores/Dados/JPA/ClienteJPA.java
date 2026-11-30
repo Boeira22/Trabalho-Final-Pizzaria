@@ -24,14 +24,27 @@ public class ClienteJPA {
     @Column(name = "email")
     private String email;
 
+    @Column(name = "usuario")
+    private String usuario;
+
+    @Column(name = "senha")
+    private String senha;
+
     protected ClienteJPA() {}
 
     public ClienteJPA(String cpf, String nome, String celular, String endereco, String email) {
+        this(cpf, nome, celular, endereco, email, null, null);
+    }
+
+    public ClienteJPA(String cpf, String nome, String celular, String endereco, String email,
+                      String usuario, String senha) {
         this.cpf = cpf;
         this.nome = nome;
         this.celular = celular;
         this.endereco = endereco;
         this.email = email;
+        this.usuario = usuario;
+        this.senha = senha;
     }
 
     public String getCpf() { return cpf; }
@@ -39,4 +52,6 @@ public class ClienteJPA {
     public String getCelular() { return celular; }
     public String getEndereco() { return endereco; }
     public String getEmail() { return email; }
+    public String getUsuario() { return usuario; }
+    public String getSenha() { return senha; }
 }

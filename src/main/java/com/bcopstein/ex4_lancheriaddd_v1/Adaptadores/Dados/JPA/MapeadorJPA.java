@@ -29,7 +29,8 @@ public final class MapeadorJPA {
     }
 
     public static Cliente cliente(ClienteJPA jpa) {
-        return new Cliente(jpa.getCpf(), jpa.getNome(), jpa.getCelular(), jpa.getEndereco(), jpa.getEmail());
+        return new Cliente(jpa.getCpf(), jpa.getNome(), jpa.getCelular(), jpa.getEndereco(), jpa.getEmail(),
+            jpa.getUsuario(), jpa.getSenha());
     }
 
     public static Pedido pedido(PedidoJPA jpa) {
