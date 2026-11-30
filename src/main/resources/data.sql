@@ -1,6 +1,7 @@
 -- Inserção dos clientes
-INSERT INTO clientes (cpf, nome, celular, endereco, email) VALUES ('9001', 'Huguinho Pato', '51985744566', 'Rua das Flores, 100', 'huguinho.pato@email.com');
-INSERT INTO clientes (cpf, nome, celular, endereco, email) VALUES ('9002', 'Luizinho Pato', '5199172079', 'Av. Central, 200', 'zezinho.pato@email.com');
+-- usuarios de exemplo para o login (UC12): huguinho/123 e luizinho/123 (senha em BCrypt)
+INSERT INTO clientes (cpf, nome, celular, endereco, email, usuario, senha) VALUES ('9001', 'Huguinho Pato', '51985744566', 'Rua das Flores, 100', 'huguinho.pato@email.com', 'huguinho', '$2a$10$MxKM.E7K5Wtg96CVhKZmNO3CiQDB4VEAoYKd8z0YaORzPg6hHo7R2');
+INSERT INTO clientes (cpf, nome, celular, endereco, email, usuario, senha) VALUES ('9002', 'Luizinho Pato', '5199172079', 'Av. Central, 200', 'zezinho.pato@email.com', 'luizinho', '$2a$10$MxKM.E7K5Wtg96CVhKZmNO3CiQDB4VEAoYKd8z0YaORzPg6hHo7R2');
 
 -- Inserção dos ingredientes
 INSERT INTO ingredientes (id, descricao) VALUES (1, 'Disco de pizza');

@@ -30,5 +30,9 @@ logging:
       bcopstein: DEBUG
 application:
   name: ex4-lancheriaddd-v1
+  # UC12: credenciais do administrador (senha guardada só como hash BCrypt; padrão = "admin123")
+  admin:
+    usuario: ${ADMIN_USUARIO:admin}
+    senha-hash: ${ADMIN_SENHA_HASH:$2a$10$.E8OLeQTmFjBKqpXwzw1SOmslE4LpebgxOyY7ThzgEBRTcuTgtpCS}
 server:
   port: 8080

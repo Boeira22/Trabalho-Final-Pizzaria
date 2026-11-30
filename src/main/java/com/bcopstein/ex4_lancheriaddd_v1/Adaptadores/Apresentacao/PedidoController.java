@@ -10,10 +10,12 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
+import org.springframework.web.bind.annotation.RequestAttribute;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
+import com.bcopstein.ex4_lancheriaddd_v1.Adaptadores.Apresentacao.Seguranca.AutenticacaoInterceptor;
 import com.bcopstein.ex4_lancheriaddd_v1.Aplicacao.CancelarPedidoUC;
 import com.bcopstein.ex4_lancheriaddd_v1.Aplicacao.ConsultarStatusPedidoUC;
 import com.bcopstein.ex4_lancheriaddd_v1.Aplicacao.ListarPedidosEntreguesUC;
@@ -25,6 +27,7 @@ import com.bcopstein.ex4_lancheriaddd_v1.Aplicacao.Responses.StatusPedidoRespons
 import com.bcopstein.ex4_lancheriaddd_v1.Aplicacao.Responses.SubmeterPedidoResponse;
 import com.bcopstein.ex4_lancheriaddd_v1.Dominio.Entidades.ResultadoCancelamento;
 import com.bcopstein.ex4_lancheriaddd_v1.Dominio.Entidades.ResultadoPagamento;
+import com.bcopstein.ex4_lancheriaddd_v1.Dominio.Entidades.Sessao;
 
 
 @RestController
@@ -46,11 +49,14 @@ public class PedidoController {
         this.listarPedidosEntreguesUC = listarPedidosEntreguesUC;
     }
 
+    // UC6: POST /pedidos {"itens":[{"produtoId":1,"quantidade":2}]} -> 200 aprovado / 409 negado / 400
+    // O cliente do pedido é sempre o usuário logado (o cpf vem da sessão, não do corpo da requisição)
     @PostMapping
     @CrossOrigin("*")
-    public ResponseEntity<?> submeterPedido(@RequestBody SubmeterPedidoRequest request) {
+    public ResponseEntity<?> submeterPedido(@RequestBody SubmeterPedidoRequest request,
+            @RequestAttribute(AutenticacaoInterceptor.ATRIBUTO_SESSAO) Sessao sessao) {
         try {
-            SubmeterPedidoResponse resp = submeterPedidoUC.run(request);
+            SubmeterPedidoResponse resp = submeterPedidoUC.run(new SubmeterPedidoRequest(sessao.cpf(), request.itens()));
            if (resp.aprovado()) {
                 return ResponseEntity.ok(resp); // 200
             } else {
@@ -97,15 +103,15 @@ public class PedidoController {
         };
     }
 
-    // UC10: GET /pedidos/entregues?cpf=9001&inicio=2026-11-01&fim=2026-11-30
-    // Por enquanto o CPF vem como parâmetro; com a autenticação (UC12) passa a ser o usuário logado
+    // UC10: GET /pedidos/entregues?inicio=2026-11-01&fim=2026-11-30
+    // Lista os pedidos do usuário logado (o CPF vem da sessão do UC12)
     @GetMapping("/entregues")
     @CrossOrigin("*")
-    public ResponseEntity<?> listarEntregues(@RequestParam(value = "cpf") String cpf,
+    public ResponseEntity<?> listarEntregues(@RequestAttribute(AutenticacaoInterceptor.ATRIBUTO_SESSAO) Sessao sessao,
             @RequestParam(value = "inicio") @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate inicio,
             @RequestParam(value = "fim") @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate fim) {
         try {
-            List<PedidoEntregueResponse> lista = listarPedidosEntreguesUC.run(cpf, inicio, fim);
+            List<PedidoEntregueResponse> lista = listarPedidosEntreguesUC.run(sessao.cpf(), inicio, fim);
             return ResponseEntity.ok(lista); // 200 (lista vazia se não houver)
         } catch (IllegalArgumentException e) {
             return ResponseEntity.badRequest().body(e.getMessage()); // 400
