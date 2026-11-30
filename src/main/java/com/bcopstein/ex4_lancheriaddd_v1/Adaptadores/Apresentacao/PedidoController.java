@@ -12,23 +12,17 @@ import com.bcopstein.ex4_lancheriaddd_v1.Aplicacao.SubmeterPedidoUC;
 import com.bcopstein.ex4_lancheriaddd_v1.Aplicacao.Requests.SubmeterPedidoRequest;
 import com.bcopstein.ex4_lancheriaddd_v1.Aplicacao.Responses.SubmeterPedidoResponse;
 import com.bcopstein.ex4_lancheriaddd_v1.Dominio.Entidades.ResultadoPagamento;
-import org.springframework.web.bind.annotation.GetMapping;
-import com.bcopstein.ex4_lancheriaddd_v1.Aplicacao.ConsultarStatusPedidoUC;
-import com.bcopstein.ex4_lancheriaddd_v1.Aplicacao.Responses.StatusPedidoResponse;
 
 
 @RestController
 @RequestMapping("/pedidos")
 public class PedidoController {
     private SubmeterPedidoUC submeterPedidoUC;
-       private PagarPedidoUC pagarPedidoUC;
-    private ConsultarStatusPedidoUC consultarStatusPedidoUC;
+    private PagarPedidoUC pagarPedidoUC;
 
-    public PedidoController(SubmeterPedidoUC submeterPedidoUC, PagarPedidoUC pagarPedidoUC,
-            ConsultarStatusPedidoUC consultarStatusPedidoUC) {
+    public PedidoController(SubmeterPedidoUC submeterPedidoUC, PagarPedidoUC pagarPedidoUC) {
         this.submeterPedidoUC = submeterPedidoUC;
         this.pagarPedidoUC = pagarPedidoUC;
-        this.consultarStatusPedidoUC = consultarStatusPedidoUC;
     }
 
     @PostMapping
@@ -58,17 +52,4 @@ public class PedidoController {
             case RECUSADO -> ResponseEntity.status(HttpStatus.PAYMENT_REQUIRED).body("Pagamento recusado");
         };
     }
-
-    
-    // UC7: GET /pedidos/{id}/status -> 200 {"id":1,"status":"APROVADO"} ou 404
-    @GetMapping("/{id}/status")
-    @CrossOrigin("*")
-    public ResponseEntity<StatusPedidoResponse> consultarStatus(@PathVariable(value = "id") long id) {
-        StatusPedidoResponse resp = consultarStatusPedidoUC.run(id);
-        if (resp == null) {
-            return ResponseEntity.notFound().build(); // 404
-        }
-        return ResponseEntity.ok(resp); // 200
-    }
-
 }

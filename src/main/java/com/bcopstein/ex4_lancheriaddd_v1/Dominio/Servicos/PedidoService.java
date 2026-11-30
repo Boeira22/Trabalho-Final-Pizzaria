@@ -60,11 +60,4 @@ public class PedidoService {
         cozinhaService.chegadaDePedido(pedido);
         return ResultadoPagamento.PAGO;
     }
-
-    // UC7: devolve o status atual do pedido, ou null se o pedido não existe
-    public Pedido.Status consultarStatus(long id) {
-        Pedido pedido = pedidosRepository.buscarPorId(id);
-        if (pedido == null) return null;
-        return pedido.getStatus();
-    }
 }
