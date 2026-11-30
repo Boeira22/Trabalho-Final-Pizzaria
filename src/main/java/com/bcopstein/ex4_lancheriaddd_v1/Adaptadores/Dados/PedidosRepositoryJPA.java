@@ -66,4 +66,11 @@ public class PedidosRepositoryJPA implements PedidosRepository {
         jpa.getHistorico().clear();
         jpa.getHistorico().addAll(pedido.getHistorico().stream().map(MapeadorJPA::mudancaStatus).toList());
     }
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<Pedido> listarPorCliente(String cpf) {
+        // converte para domínio aqui dentro, enquanto a transação está aberta (evita LazyInitializationException)
+        return pedidoJpa.findByClienteCpf(cpf).stream().map(MapeadorJPA::pedido).toList();
+    }
 }
