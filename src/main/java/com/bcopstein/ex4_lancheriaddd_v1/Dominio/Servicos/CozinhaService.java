@@ -23,7 +23,7 @@ public class CozinhaService implements ICozinhaService {
     }
 
     private synchronized void colocaEmPreparacao(Pedido pedido){
-        pedido.setStatus(Pedido.Status.PREPARACAO);
+        pedido.mudaStatus(Pedido.Status.PREPARACAO);
         emPreparacao = pedido;
         System.out.println("Pedido em preparacao: "+pedido);
         // Agenda pedidoPronto para ser chamado em 5 segundos
@@ -41,7 +41,7 @@ public class CozinhaService implements ICozinhaService {
 
     @Override
     public synchronized void pedidoPronto() {
-        emPreparacao.setStatus(Pedido.Status.PRONTO);
+        emPreparacao.mudaStatus(Pedido.Status.PRONTO);
         filaSaida.add(emPreparacao);
         System.out.println("Pedido na fila de saida: "+emPreparacao);
         emPreparacao = null;

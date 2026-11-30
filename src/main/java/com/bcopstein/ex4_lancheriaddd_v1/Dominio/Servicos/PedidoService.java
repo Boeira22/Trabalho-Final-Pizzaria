@@ -1,0 +1,46 @@
+package com.bcopstein.ex4_lancheriaddd_v1.Dominio.Servicos;
+
+import com.bcopstein.ex4_lancheriaddd_v1.Dominio.Dados.PedidosRepository;
+import com.bcopstein.ex4_lancheriaddd_v1.Dominio.Entidades.Cliente;
+import com.bcopstein.ex4_lancheriaddd_v1.Dominio.Entidades.ItemPedido;
+import com.bcopstein.ex4_lancheriaddd_v1.Dominio.Entidades.Pedido;
+import java.time.LocalDateTime;
+import java.util.List;
+import org.springframework.stereotype.Service;
+import com.bcopstein.ex4_lancheriaddd_v1.Dominio.Entidades.ResultadoSubmissao;
+
+@Service 
+public class PedidoService {
+    private final PedidosRepository pedidosRepository;
+    private final DescontoService descontoService;
+    private final ImpostoService impostoService;
+    private final EstoqueService estoqueService;
+
+    public PedidoService(PedidosRepository pedidosRepository, DescontoService descontoService, ImpostoService impostoService, EstoqueService estoqueService) {
+        this.pedidosRepository = pedidosRepository;
+        this.descontoService = descontoService;
+        this.impostoService = impostoService;
+        this.estoqueService = estoqueService;
+    }
+
+   public ResultadoSubmissao submeterPedido(Cliente cliente, List<ItemPedido> itens) {
+    List<ItemPedido> indisponiveis = estoqueService.itensIndisponiveis(itens);
+    if (!indisponiveis.isEmpty()) {
+        return new ResultadoSubmissao(null, indisponiveis);
+    }
+    double valor = calculaValorTotal(itens);
+    double desconto = valor * descontoService.calcularDesconto(cliente, itens);
+    double impostos = impostoService.calcularImposto(valor);
+    double valorCobrado = valor - desconto + impostos;
+
+    Pedido pedido = new Pedido(cliente, LocalDateTime.now(), itens, valor, impostos, desconto, valorCobrado);
+    pedido.mudaStatus(Pedido.Status.APROVADO);
+    estoqueService.baixa(itens);
+    pedidosRepository.salvar(pedido);
+    return new ResultadoSubmissao(pedido, List.of());
+}
+
+    private double calculaValorTotal(List<ItemPedido> itens) {
+        return (itens.stream().mapToDouble(item -> item.getItem().getPreco() * item.getQuantidade()).sum())/100.0;
+    }
+}
