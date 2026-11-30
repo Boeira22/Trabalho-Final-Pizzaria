@@ -48,4 +48,15 @@ public class EstoqueService {
             estoqueRepository.atualizaQuantidade(ingredienteId, novaQuantidade);
         }
     }
+
+    // UC8: inverso do baixa - devolve ao estoque as porções que o pedido tinha consumido
+    public void devolve(List<ItemPedido> itens) {
+        Map<Long, Integer> necessidade = porcoesNecessarias(itens);
+        for (Map.Entry<Long, Integer> entry : necessidade.entrySet()) {
+            long ingredienteId = entry.getKey();
+            int quantidadeAtual = estoqueRepository.quantidadeDisponivel(ingredienteId);
+            int novaQuantidade = quantidadeAtual + entry.getValue();
+            estoqueRepository.atualizaQuantidade(ingredienteId, novaQuantidade);
+        }
+    }
 }
