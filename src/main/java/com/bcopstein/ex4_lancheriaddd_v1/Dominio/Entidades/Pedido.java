@@ -40,6 +40,21 @@ public class Pedido {
         this.historicoStatus.add(new MudancaStatus(this.status, LocalDateTime.now()));
     }
 
+    // Reconstrói um pedido já persistido (usado pela camada de dados ao ler do banco)
+    public Pedido(long id, Cliente cliente, LocalDateTime dataHora, List<ItemPedido> itens, double valor,
+            double impostos, double desconto, double valorCobrado, Status status, List<MudancaStatus> historico) {
+        this.id = id;
+        this.cliente = cliente;
+        this.dataHoraPagamento = dataHora;
+        this.itens = itens;
+        this.valor = valor;
+        this.impostos = impostos;
+        this.desconto = desconto;
+        this.valorCobrado = valorCobrado;
+        this.status = status;
+        this.historicoStatus = new ArrayList<>(historico);
+    }
+
     public long getId() {
         return id;
     }

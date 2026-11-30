@@ -13,6 +13,14 @@ spring:
     console:
       enabled: true
       path: /h2
+  jpa:
+    hibernate:
+      ddl-auto: none   # as tabelas vêm do schema.sql; o Hibernate não cria nem altera nada
+      naming:
+        # usa os nomes de tabela/coluna exatamente como escritos nas anotações (@Table/@Column)
+        physical-strategy: org.hibernate.boot.model.naming.PhysicalNamingStrategyStandardImpl
+    open-in-view: false
+    show-sql: false
 logging:
   level:
     org:
