@@ -9,6 +9,7 @@ import java.util.List;
 import org.springframework.stereotype.Service;
 import com.bcopstein.ex4_lancheriaddd_v1.Dominio.Entidades.ResultadoSubmissao;
 import com.bcopstein.ex4_lancheriaddd_v1.Dominio.Entidades.ResultadoPagamento;
+import com.bcopstein.ex4_lancheriaddd_v1.Dominio.Entidades.ResultadoCancelamento;
 
 @Service 
 public class PedidoService {
@@ -66,5 +67,16 @@ public class PedidoService {
         Pedido pedido = pedidosRepository.buscarPorId(id);
         if (pedido == null) return null;
         return pedido.getStatus();
+    }
+
+    // UC8: só cancela pedido APROVADO (aprovado, mas ainda não pago) e devolve o estoque
+    public ResultadoCancelamento cancelarPedido(long id) {
+        Pedido pedido = pedidosRepository.buscarPorId(id);
+        if (pedido == null) return ResultadoCancelamento.NAO_ENCONTRADO;
+        if (pedido.getStatus() != Pedido.Status.APROVADO) return ResultadoCancelamento.STATUS_INVALIDO;
+        pedido.mudaStatus(Pedido.Status.CANCELADO);
+        estoqueService.devolve(pedido.getItens()); // o UC6 deu baixa na aprovação; agora as porções voltam
+        pedidosRepository.atualizar(pedido);
+        return ResultadoCancelamento.CANCELADO;
     }
 }
