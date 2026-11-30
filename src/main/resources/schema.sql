@@ -3,7 +3,9 @@ create table if not exists clientes(
   nome varchar(100) not null,
   celular varchar(20) not null,
   endereco varchar(255) not null,
-  email varchar(255) not null
+  email varchar(255) not null,
+  usuario varchar(50) unique,
+  senha varchar(100)
 );
 
 create table if not exists ingredientes (
